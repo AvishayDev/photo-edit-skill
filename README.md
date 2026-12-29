@@ -64,7 +64,7 @@ provenance, research notes, plans, previews and exports.
 ## Quick start
 
 ```bash
-git clone https://github.com/avishaydev/photoshop-skill.git && cd photoshop-skill
+git clone https://github.com/AvishayDev/photo-edit-skill.git && cd photo-edit-skill
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 image-studio doctor                                        # shows what is available

@@ -46,7 +46,7 @@ class Settings:
     max_image_pixels: int = 120_000_000
     max_revisions: int = 100
     user_agent: str = (
-        "agent-image-studio/0.1 (https://github.com/avishaydev/photoshop-skill; open-source image toolkit)"
+        "agent-image-studio/0.1 (https://github.com/AvishayDev/photo-edit-skill; open-source image toolkit)"
     )
     openverse_token: str | None = None
 

@@ -35,7 +35,7 @@ psd = ["psd-tools>=1.9"]
 image-studio = "image_studio.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/avishaydev/photoshop-skill"
+Homepage = "https://github.com/AvishayDev/photo-edit-skill"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/image_studio"]

@@ -12,8 +12,8 @@ needed.
 ## Install
 
 ```bash
-git clone https://github.com/avishaydev/photoshop-skill.git
-cd photoshop-skill   # the folder name of your clone
+git clone https://github.com/AvishayDev/photo-edit-skill.git
+cd photo-edit-skill
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
