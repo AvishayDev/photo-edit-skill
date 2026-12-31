@@ -49,7 +49,7 @@ def light_shafts(width: int, height: int, origin: tuple[float, float], *, gaps: 
                          borderMode=cv2.BORDER_CONSTANT) * w
         w *= decay
     acc /= max(acc.max(), 1e-6)
-    return cv2.resize(acc, (width, height), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    return np.clip(cv2.resize(acc, (width, height), interpolation=cv2.INTER_CUBIC), 0, 1).astype(np.float32)
 
 
 def light_wrap(alpha: np.ndarray, background: np.ndarray, *, width: float = 6.0, strength: float = 0.6) -> np.ndarray:
