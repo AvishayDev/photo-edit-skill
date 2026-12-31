@@ -1,0 +1,42 @@
+{
+ "title": "Wildlife photo in a lush jungle (tigers): low-key greens, warm sunlit subject",
+ "sources": [
+  "Measured on 6 thumbnails of a user-shared \"tigers in jungle\" image-search screenshot; study only, no pixels reused"
+ ],
+ "l_pcts": [
+  2.86865234375,
+  7.28759765625,
+  14.190673828125,
+  15.020751953125,
+  35.3759765625,
+  63.812255859375,
+  92.608642578125
+ ],
+ "zone_ab": {
+  "shadows": [
+   -1.9652213587468668,
+   3.7996072239370466
+  ],
+  "midtones": [
+   -4.377783314630693,
+   10.94067093498418
+  ],
+  "highlights": [
+   -5.719781444052654,
+   18.736140266174647
+  ]
+ },
+ "chroma": 14.827668190002441,
+ "chroma_zone": {
+  "shadows": 9.707385267620143,
+  "midtones": 17.71652006966513,
+  "highlights": 25.317390698680917
+ },
+ "local_contrast": 12.447190602620443,
+ "warmth": 14.9365330422376,
+ "notes": [
+  "black point L3, median L15, white point L93 - low-key",
+  "shadows slightly tinted (a-2.0 b+3.8), highlights green-yellow (a-5.7 b+18.7)",
+  "chroma 14.8 (muted), local contrast 12.4, warmth +14.9"
+ ]
+}
