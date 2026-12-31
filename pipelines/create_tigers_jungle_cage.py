@@ -63,7 +63,7 @@ X0, X1 = -1.75, 1.95
 Z0, Z1 = 4.4, 6.6
 TOP = 2.1
 PITCH = 0.25
-R_BAR = 0.022
+R_BAR = 0.016
 DOOR = (-0.25, 0.75)
 
 # ---- lens and sun ----------------------------------------------------------------------------------------
@@ -166,8 +166,8 @@ class Steel:
         sl = (slice(y_lo, y_hi), slice(x_lo, x_hi))
         base = self.rust[sl] * (1 + self.rng.normal(0, 0.06))
         sun = self.sun[sl][..., None]
-        sky = (0.42 + 0.22 * (-N[..., 1] * 0.5 + 0.5))[..., None]           # skylight from above
-        col = base * (sky * SHADE_RGB * 1.15 + diff[..., None] * sun * SUN_RGB * 1.9)
+        sky = (0.30 + 0.22 * (-N[..., 1] * 0.5 + 0.5) + 0.12 * nz)[..., None]           # skylight from above
+        col = base * (sky * SHADE_RGB * 1.15 + diff[..., None] * sun * SUN_RGB * 2.3)
         col = col + (spec * 0.35)[..., None] * (0.25 + sun) * SUN_RGB
         self.rgb[sl] = self.rgb[sl] * (1 - cov[..., None]) + col * cov[..., None]
         self.a[sl] = self.a[sl] + cov * (1 - self.a[sl])
@@ -323,30 +323,30 @@ def main() -> None:
     for y in (0.05, 1.15, TOP):
         side_st.rail_z(X0, y, Z0, Z1, r=0.03)
         side_st.rail_z(X1, y, Z0, Z1, r=0.03)
-    for x in np.arange(X0, X1 + 1e-6, 0.5):
-        side_st.rail_z(x, TOP, Z0, Z1, r=0.018, flat=False)
-    for z in np.arange(Z1, Z0 - 1e-6, -0.55):
-        side_st.rail_x(TOP, z, X0, X1, r=0.025)
+    for x in np.arange(X0 + 0.6, X1 - 0.3, 0.6):                         # open roof grid, round bars
+        side_st.rail_z(x, TOP, Z0, Z1, r=0.013, flat=False)
+    for z in (Z1 - 0.73, Z1 - 1.46):
+        side_st.rail_x(TOP, z, X0, X1, r=0.013, flat=False)
     front = Steel(rust_tex, screen_sun, 3)
     for x in np.arange(X0, X1 + 1e-6, PITCH):
         if DOOR[0] + 0.05 < x < DOOR[1] - 0.05:
             continue
         front.vertical(x, Z0)
     for y in (0.06, 1.15):
-        front.rail_x(y, Z0, X0, DOOR[0], r=0.035)
-        front.rail_x(y, Z0, DOOR[1], X1, r=0.035)
-    front.rail_x(TOP, Z0, X0, X1, r=0.04)
+        front.rail_x(y, Z0, X0, DOOR[0], r=0.026)
+        front.rail_x(y, Z0, DOOR[1], X1, r=0.026)
+    front.rail_x(TOP, Z0, X0, X1, r=0.03)
     zd = Z0 - 0.02
     for x in np.arange(DOOR[0] + PITCH, DOOR[1] - 0.01, PITCH):
         front.vertical(x, zd, y0=0.12, y1=1.85)
     for y in (0.12, 1.05, 1.85):
-        front.rail_x(y, zd, DOOR[0] + 0.03, DOOR[1] - 0.03, r=0.032)
+        front.rail_x(y, zd, DOOR[0] + 0.03, DOOR[1] - 0.03, r=0.024)
     for x in (DOOR[0], DOOR[1]):
-        front.bar((x, 0.0, Z0), (x, TOP, Z0), 0.035, flat=True)
+        front.bar((x, 0.0, Z0), (x, TOP, Z0), 0.028, flat=True)
     for y in (0.35, 1.6):
         front.bar((DOOR[0] - 0.01, y - 0.06, zd - 0.01), (DOOR[0] - 0.01, y + 0.06, zd - 0.01), 0.03)
     for x in (X0, X1):
-        front.bar((x, 0.0, Z0), (x, TOP + 0.03, Z0), 0.05, flat=True)
+        front.bar((x, 0.0, Z0), (x, TOP + 0.03, Z0), 0.038, flat=True)
 
     bars_sh = bar_shadow_lines(back.segments + side_st.segments + front.segments, below)
     tiger_sh = np.maximum(light.contact_shadow(wa, gw, squash=0.22, blur=16, offset=(170, 22)),
@@ -475,27 +475,28 @@ def main() -> None:
     sprites = elements.harvest_sprites(vsrc, elements.leaf_mask(vsrc), min_area=500, max_area=9000,
                                        min_solidity=0.72, max_count=80)
     sprites = [sp for sp in sprites
-               if sp[..., 1][sp[..., 3] > 0.5].mean() > sp[..., 0][sp[..., 3] > 0.5].mean() + 0.03][:16]
+               if sp[..., 1][sp[..., 3] > 0.5].mean() > max(sp[..., 0][sp[..., 3] > 0.5].mean(),
+                                                            sp[..., 2][sp[..., 3] > 0.5].mean()) + 0.06][:16]
     e.note(f"harvested {len(sprites)} vine leaves from the climbing-plant photo")
     vines = np.zeros((H, W, 4), np.float32)
     rng = e.p.rng(9)
     top_y = proj(0, TOP, Z0)[1]
-    for start_x, n_hang in ((proj(X0, 0, Z0)[0] + 10, 3), (proj(X1, 0, Z0)[0] - 300, 3), (proj(0.9, 0, Z0)[0], 1)):
+    for start_x, n_hang in ((proj(X0, 0, Z0)[0] + 10, 4), (proj(X1, 0, Z0)[0] - 320, 4), (proj(0.9, 0, Z0)[0], 2)):
         for _ in range(n_hang):
             x = start_x + rng.uniform(0, 300)
             length = rng.uniform(160, 520)
             pts = [(x, top_y)] + [(x + rng.normal(0, 12) + np.sin(j * 1.3) * 14, top_y + length * j / 6)
                                   for j in range(1, 7)]
             brush.stroke(vines, pts, "#3a3a20", size=5, size_end=2.5, hardness=0.7)
-            elements.scatter_along(vines, sprites, pts, spacing=30, scale=(0.6, 1.1), jitter=6, angle_spread=40,
+            elements.scatter_along(vines, sprites, pts, spacing=24, scale=(0.9, 1.5), jitter=6, angle_spread=40,
                                    hang=110, scale_along=(1.0, 0.7), seed=int(rng.integers(1e6)))
     for cxl in (proj(X0, 0, Z0)[0] + 80, proj(X1, 0, Z0)[0] - 160, proj(0.2, 0, Z0)[0]):
         path = [(cxl - 220, top_y + 4), (cxl, top_y - 6), (cxl + 240, top_y + 6)]
-        elements.scatter_along(vines, sprites, path, spacing=16, scale=(0.7, 1.2), jitter=14, angle_spread=70,
+        elements.scatter_along(vines, sprites, path, spacing=14, scale=(0.9, 1.5), jitter=14, angle_spread=70,
                                hang=90, seed=int(rng.integers(1e6)))
     va = vines[..., 3]
     vsun = canopy_on(va, 51, 0.4)
-    lit = look.match_look(np.clip(vines[..., :3], 0, 1), target, strength=0.8, tone=0.0, chroma=0.6) * 0.85
+    lit = look.match_look(np.clip(vines[..., :3], 0, 1), target, strength=0.9, tone=0.0, chroma=0.9) * 0.72
     lit = lit * (SHADE_RGB * 0.85 + SUN_RGB * vsun[..., None] * 1.1)
     vines = np.dstack([np.clip(lit, 0, 1), va])
     vblur = depth.lens_blur(vines, depth.coc_px(Z0 - 0.05, FOCUS, aperture_px=APERTURE))
@@ -519,10 +520,10 @@ def main() -> None:
     mm = elements.leaf_mask(mon, dark_gap=0.25)
     fg = np.zeros((H, W, 4), np.float32)
     for corner, img_, m_ in ((0, mon, mm), (W, mon[:, ::-1], mm[:, ::-1])):
-        reach = np.clip(1.15 - np.hypot((XX - corner) / 1000, (YY - H) / 700), 0, 1) ** 0.5
-        piece = np.dstack([img_ * SHADE_RGB * 0.8, cv2.GaussianBlur(m_, (0, 0), 2) * reach])
+        reach = canvas.smoothstep(0.0, 0.25, 1.0 - np.hypot((XX - corner) / 900, (YY - H) / 620))
+        piece = np.dstack([img_ * SHADE_RGB * 0.62, cv2.GaussianBlur(m_, (0, 0), 2) * reach])
         fg = canvas.over(fg, piece)
-    fg = depth.lens_blur(fg, 26)
+    fg = depth.lens_blur(fg, 16)
     e.add("Foreground monstera (out of focus)", fg)
 
     # ---- finish -------------------------------------------------------------------------------------------------
