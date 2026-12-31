@@ -80,7 +80,7 @@ The target is an image that **cannot be told apart from real images of the same 
    it against the request, the references and [references/quality-checklist.md](references/quality-checklist.md):
    scale, perspective, light direction consistency, grounding (contact shadow, occlusion), halos/hard cut
    edges, readability of the subject's patterns, colour harmony. Put the result beside the real reference
-   images and ask "which one is fake, and why?". Compare `analyze_look` numbers too (median, white point,
+   images and ask "which one is fake, and why?". Compare `look.analyze_look()` numbers too (median, white point,
    shadow and highlight colour, chroma). Fix the highest-impact defect, re-run,
    look again (cap ~5 rounds; then report what remains). A pipeline that ran is not an image that works.
 8. **Deliver.** `p.finish()` exports PNG/JPEG + layered ORA and writes `pipeline.json`. Report: export
